@@ -37,8 +37,8 @@ spec:
     app: backend
   ports:
     - protocol: TCP
-      port: 80
-      targetPort: 8080
+      port: 80 # SevicePort
+      targetPort: 80 # ContainerPort
 ```
 
 ## 4. How does it work?

@@ -36,9 +36,9 @@ spec:
     app: frontend
   ports:
     - protocol: TCP
-      port: 80
-      targetPort: 80
-      nodePort: 30080
+      port: 80 # ServicePort
+      targetPort: 80 # ContainerPort
+      nodePort: 30080 # NodePort
 ```
 
 ## 4. How does it work?
