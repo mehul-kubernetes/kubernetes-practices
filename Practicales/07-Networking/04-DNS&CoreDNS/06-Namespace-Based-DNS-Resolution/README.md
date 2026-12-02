@@ -62,8 +62,60 @@ spec:
       image: busybox:1.28
       command: ["sleep", "3600"]
 ```
+## 4. Check in NGNIX pod
 
-## 4. How does it work?
+```yaml
+
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: frontend
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: backend
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: api-svc
+  namespace: backend
+spec:
+  type: ClusterIP
+  selector:
+    app: api
+  ports:
+    - protocol: TCP
+      port: 80
+      targetPort: 80
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: client-pod
+  namespace: frontend
+spec:
+  containers:
+    - name: busybox
+      image: busybox:1.28
+      command: ["sleep", "3600"]
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: nginx-pod
+  namespace: backend
+  labels:
+    app: api
+spec:
+  containers:
+    - name: nginx
+      image: nginx:latest
+      ports:
+        - containerPort: 80
+```
+## 5. How does it work?
 
 1. When `client-pod` is created in the `frontend` namespace, kubelet sets its `/etc/resolv.conf` search line to `frontend.svc.cluster.local svc.cluster.local cluster.local`.
 2. If `client-pod` queries `api-svc` (no dots), the resolver first tries `api-svc.frontend.svc.cluster.local`. Since `api-svc` is in `backend`, this fails with NXDOMAIN.
@@ -71,7 +123,7 @@ spec:
 4. When `client-pod` queries `api-svc.backend` (1 dot), if `ndots:5` is set, the resolver applies search suffixes and tries `api-svc.backend.frontend.svc.cluster.local` first, then `api-svc.backend.svc.cluster.local`, which succeeds.
 5. Querying the FQDN `api-svc.backend.svc.cluster.local` (4 dots, or with a trailing dot `api-svc.backend.svc.cluster.local.`) resolves directly to the `backend` Service IP.
 
-## 5. What happens if two namespaces have Services with the same name?
+## 6. What happens if two namespaces have Services with the same name?
 
 Suppose both `frontend` and `backend` namespaces have a Service named `redis`.
 
@@ -81,7 +133,7 @@ Suppose both `frontend` and `backend` namespaces have a Service named `redis`.
 
 **Important:** Cross-namespace DNS resolution works by default unless restricted by a `NetworkPolicy` blocking DNS (port 53) or cross-namespace Pod traffic.
 
-## 6. Difference between Short Name, Namespace-Qualified Name and FQDN
+## 7. Difference between Short Name, Namespace-Qualified Name and FQDN
 
 | Format | Example (Target in `backend`) | Works from Same Namespace (`backend`) | Works from Other Namespace (`frontend`) |
 |---|---|---|---|
@@ -90,7 +142,7 @@ Suppose both `frontend` and `backend` namespaces have a Service named `redis`.
 | Service + Namespace + svc | `api-svc.backend.svc` | Yes | Yes |
 | Full FQDN | `api-svc.backend.svc.cluster.local` | Yes | Yes |
 
-## 7. Important Commands
+## 8. Important Commands
 
 Inspect `/etc/resolv.conf` inside `client-pod` in the `frontend` namespace:
 
@@ -116,7 +168,7 @@ List all Services across all namespaces:
 kubectl get svc --all-namespaces
 ```
 
-## 8. Interview Questions
+## 9. Interview Questions
 
 **Q1. How does a Pod in namespace `app-a` reach a Service `db` in namespace `app-b`?**
 
