@@ -62,7 +62,7 @@ spec:
       image: busybox:1.28
       command: ["sleep", "3600"]
 ```
-## 4. Check in NGNIX pod
+## 4. Check in NGNIX pod (service-discovery.yaml)
 
 ```yaml
 
